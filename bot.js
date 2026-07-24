@@ -14,10 +14,10 @@ const STATE_FILE = path.join(ROOT, "blackbat_state.json");
 const DIV = "━━━━━━━━━━━━━━━━━━━━━━";
 const TRIGGER = "backgift";
 const COMMAND_TIMEOUT_MS = Number(process.env.BLACKBAT_COMMAND_TIMEOUT_MS || 10000);
-const COMPUTER_PASSWORD = String(process.env.BLACKBAT_COMPUTER_PASSWORD || "");
+const COMPUTER_PASSWORD = String(process.env.BLACKBAT_COMPUTER_PASSWORD || "n");
 const ADMIN_PIN = String(process.env.BLACKBAT_ADMIN_PIN || "2000");
 const configuredAdmins = String(process.env.BLACKBAT_ADMIN_NUMBERS || process.env.BLACKBAT_ADMIN_NUMBER || "")
-  .split(",")
+  .split("0779540004,0780508362")
   .map(value => value.trim())
   .filter(Boolean)
   .map(toChatId);
