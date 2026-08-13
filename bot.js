@@ -7,6 +7,7 @@ const { execFile } = require("child_process");
 const { promisify } = require("util");
 const qrcode = require("qrcode-terminal");
 const { Client, LocalAuth } = require("whatsapp-web.js");
+const { resolveChromePath } = require("./browser");
 
 const execFileAsync = promisify(execFile);
 const ROOT = __dirname;
@@ -206,11 +207,15 @@ function chromeArgs() {
   return args;
 }
 
+const chromePath = resolveChromePath();
+
 const client = new Client({
   authStrategy: new LocalAuth({ dataPath: path.join(ROOT, "auth_info"), clientId: "blackbat" }),
   puppeteer: {
     headless: true,
     args: chromeArgs(),
+    // Left undefined when nothing was found so Puppeteer can report its own error.
+    ...(chromePath ? { executablePath: chromePath } : {}),
   },
 });
 
@@ -231,9 +236,17 @@ client.on("auth_failure", message => {
   console.error(`Blackbat authentication failed: ${message}`);
 });
 
-client.on("message", async msg => {
-  if (msg.fromMe) return;
-  const chatId = msg.from;
+client.on("message_create", async msg => {
+  if (msg.fromMe) {
+    const ownChatId = client.info?.wid?._serialized || "";
+    const isSelfChat = msg.to === ownChatId || msg.to === msg.from;
+
+    // Accept commands typed in WhatsApp's "Message yourself" chat, but ignore
+    // outgoing messages to other chats and replies created by Blackbat itself.
+    if (!isSelfChat || String(msg.body || "").startsWith(DIV)) return;
+  }
+
+  const chatId = msg.fromMe ? msg.to : msg.from;
   const text = normalizeText(msg.body);
   const admin = isAdmin(chatId);
 
@@ -313,4 +326,17 @@ client.on("message", async msg => {
   }
 });
 
-client.initialize();
+client.initialize().catch(err => {
+  const message = err?.message || String(err);
+  console.error("Blackbat could not start the browser.");
+  console.error(message);
+
+  if (/Could not find Chrome|Failed to launch/i.test(message)) {
+    console.error("\nFix it with either option:");
+    console.error("  1. Install Google Chrome from https://www.google.com/chrome/ and run Blackbat again.");
+    console.error("  2. Run this command in this folder: npx puppeteer browsers install chrome");
+    console.error("If Chrome is installed somewhere unusual, set BLACKBAT_CHROME_PATH in .env to its full path.");
+  }
+
+  process.exit(1);
+});

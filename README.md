@@ -92,6 +92,10 @@ After the bot is connected and your WhatsApp chat is admin, send:
 backgift
 ```
 
+You can send the commands from WhatsApp's **Message yourself** chat on the
+same account that was linked to Blackbat. Commands received from another
+WhatsApp account also continue to work.
+
 The bot replies:
 
 ```text
@@ -137,7 +141,7 @@ Blackbat creates these local folders/files:
 
 - `auth_info/` saves the WhatsApp login session, so you do not scan the QR code every time.
 - `blackbat_state.json` saves WhatsApp chats that entered the admin PIN successfully.
-- `.blackbat_install.json` remembers that dependencies were installed for this computer.
+- `node_modules/` contains the Node.js packages installed automatically before startup.
 
 Do not share these files with other people.
 

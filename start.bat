@@ -24,9 +24,18 @@ if errorlevel 1 (
   exit /b 1
 )
 
-npm start
-pause
-exit /b %errorlevel%
+call npm start
+set "BLACKBAT_EXIT_CODE=%errorlevel%"
+
+echo.
+if not "%BLACKBAT_EXIT_CODE%"=="0" (
+  echo Blackbat stopped because an error occurred. See the details above.
+) else (
+  echo Blackbat has stopped.
+)
+echo Press any key to close this window...
+pause >nul
+exit /b %BLACKBAT_EXIT_CODE%
 
 :NeedNode
 set "NODE_MAJOR="

@@ -4,6 +4,8 @@
   "description": "Minimal WhatsApp bot for locking and waking/unlocking the local PC.",
   "main": "index.js",
   "scripts": {
+    "prestart": "npm install --prefer-offline --no-audit --no-fund && node ensure-browser.js",
+    "browser": "node ensure-browser.js",
     "start": "node index.js"
   },
   "dependencies": {
