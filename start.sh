@@ -62,4 +62,33 @@ if ! command -v npm >/dev/null 2>&1; then
   exit 1
 fi
 
+echo "Installing Node.js dependencies (skipping Puppeteer Chromium download)..."
+PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=1 npm install
+
+npm start
+
+# If no system browser exists, try downloading Puppeteer's Chromium automatically
+echo "Checking for a usable Chrome/Edge installation..."
+node -e "try{const p=require('./browser').resolveChromePath(); if(p){console.log('Browser found: '+p); process.exit(0);} else process.exit(1);}catch(e){process.exit(1);}"
+if [ $? -eq 0 ]; then
+  echo "Found system browser. Starting Blackbat..."
+  exit 0
+fi
+
+echo "No system Chrome/Edge found. Attempting to download Chromium (this requires internet)..."
+BLACKBAT_AUTO_INSTALL=1 npx puppeteer browsers install chrome
+
+echo "Re-checking for browser after download..."
+node -e "try{const p=require('./browser').resolveChromePath(); if(p){console.log('Browser located: '+p); process.exit(0);} else process.exit(1);}catch(e){process.exit(1);}"
+if [ $? -ne 0 ]; then
+  echo "Could not obtain a browser automatically." >&2
+  echo "Fix it with one of these options:" >&2
+  echo "  1. Install Google Chrome from https://www.google.com/chrome/ and run ./start.sh again." >&2
+  echo "  2. Run this command in the project folder to let Blackbat download Chromium manually:" >&2
+  echo "     BLACKBAT_AUTO_INSTALL=1 npx puppeteer browsers install chrome" >&2
+  echo "  3. If Chrome is installed in a non-standard location, set BLACKBAT_CHROME_PATH in .env to its full path and run ./start.sh again." >&2
+  exit 1
+fi
+
+echo "Starting Blackbat..."
 npm start

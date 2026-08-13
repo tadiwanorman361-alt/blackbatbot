@@ -73,8 +73,16 @@ function findSystemChrome() {
 
 function findPuppeteerChrome() {
   try {
-    // Throws (rather than returning a path) when no browser has been downloaded.
-    const file = require("puppeteer").executablePath();
+    // Try to use `puppeteer-core` (no bundled Chromium) first to avoid
+    // triggering automatic Chromium downloads during installs. Fall back to
+    // `puppeteer` if `puppeteer-core` is not installed for whatever reason.
+    let pup;
+    try {
+      pup = require("puppeteer-core");
+    } catch {
+      pup = require("puppeteer");
+    }
+    const file = typeof pup.executablePath === "function" ? pup.executablePath() : "";
     return isExecutableFile(file) ? file : "";
   } catch {
     return "";
