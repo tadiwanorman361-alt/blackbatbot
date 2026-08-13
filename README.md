@@ -197,6 +197,20 @@ https://nodejs.org/
 
 Then run Blackbat again.
 
+### Chrome / Puppeteer install errors
+
+If the bundled Chromium download fails (common on offline or restricted machines), Blackbat will not attempt an automatic download by default. Fix it with one of these options:
+
+- Install Google Chrome or Microsoft Edge normally and rerun Blackbat.
+- Run this command in the project folder to let Blackbat download Chromium automatically:
+
+```bash
+BLACKBAT_AUTO_INSTALL=1 npx puppeteer browsers install chrome
+```
+
+- If Chrome is installed in a non-standard path, set `BLACKBAT_CHROME_PATH` in `.env` to the full executable path (for example `C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe` on Windows) and rerun Blackbat.
+
+
 ## OS Behavior
 
 Windows locking uses the built-in `LockWorkStation` command.
